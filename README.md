@@ -21,7 +21,7 @@ A full banking web app built with React + Express + SQLite.
 ```bash
 cd backend
 npm install
-npm start
+npm run dev -- --host
 ```
 Backend runs on **http://localhost:4000**
 
@@ -29,7 +29,7 @@ Backend runs on **http://localhost:4000**
 ```bash
 cd frontend
 npm install
-npm start
+npm run dev -- --host
 ```
 Frontend opens at **http://localhost:3000**
 
