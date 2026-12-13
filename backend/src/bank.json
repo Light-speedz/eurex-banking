@@ -1,0 +1,258 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Alice Smith",
+      "email": "alice@bank.com",
+      "password": "$2a$10$A7TyT.alpa1HsqCV7hK89ukPnoudqcNDVqxncsf3u.xO44N83FDEW"
+    },
+    {
+      "id": 2,
+      "name": "Bob Jones",
+      "email": "bob@bank.com",
+      "password": "$2a$10$Zz5DtOFSEJJT0aB1S/BB0OjwEVkVuyMFV3VpdByzrqOfCysaGjXv6"
+    },
+    {
+      "id": 3,
+      "name": "John Doe",
+      "email": "john@bank.com",
+      "password": "$2a$10$arvpZJLlw1Sbq7ULauYIk.04o5vZxI7Jsusif4ohImQI6fA2bHsBe"
+    },
+    {
+      "id": 4,
+      "name": "arshad",
+      "email": "arshadsheik@duck.com",
+      "password": "$2a$10$gB2tZZ67sL0kKqfrBbroHuZpZNwfbW8eVTr1n5AjvAE2pWzch/A4q",
+      "verified": true
+    },
+    {
+      "id": 5,
+      "name": "aaaa",
+      "email": "large-deeply-quit@duck.com",
+      "password": "$2a$10$pzqXVbuex8hnFtXG6aHE0ut/bO7x889NMF7tSA5wKQ/j12RHqOrei",
+      "verified": true
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "account_number": "ACC000001",
+      "balance": 7.57
+    },
+    {
+      "id": 2,
+      "user_id": 2,
+      "account_number": "ACC000002",
+      "balance": 10831
+    },
+    {
+      "id": 3,
+      "user_id": 3,
+      "account_number": "ACC000003",
+      "balance": 10000
+    },
+    {
+      "id": 4,
+      "user_id": 4,
+      "account_number": "ACC000004",
+      "balance": 28954
+    },
+    {
+      "id": 5,
+      "user_id": 5,
+      "account_number": "ACC000005",
+      "balance": 0
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "from_account": null,
+      "to_account": "ACC000001",
+      "amount": 10000,
+      "type": "credit",
+      "description": "Opening balance (EUX)",
+      "created_at": "2026-12-12T11:09:18.508Z"
+    },
+    {
+      "id": 2,
+      "from_account": null,
+      "to_account": "ACC000002",
+      "amount": 10000,
+      "type": "credit",
+      "description": "Opening balance (EUX)",
+      "created_at": "2026-12-12T11:09:18.592Z"
+    },
+    {
+      "id": 3,
+      "from_account": null,
+      "to_account": "ACC000003",
+      "amount": 10000,
+      "type": "credit",
+      "description": "Opening balance (EUX)",
+      "created_at": "2026-12-12T11:09:18.682Z"
+    },
+    {
+      "id": 4,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 1,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-12T11:25:07.992Z"
+    },
+    {
+      "id": 5,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 200,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-12T14:25:28.994Z"
+    },
+    {
+      "id": 6,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 10,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-12T14:26:26.123Z"
+    },
+    {
+      "id": 7,
+      "user_id": 1,
+      "from_account": "ACC000001",
+      "to_account": "CRYPTO",
+      "amount": 292.74,
+      "type": "crypto_buy",
+      "description": "Bought 0.007 BNB",
+      "created_at": "2026-12-12T14:53:10.709Z"
+    },
+    {
+      "id": 8,
+      "user_id": 1,
+      "from_account": "CRYPTO",
+      "to_account": "ACC000001",
+      "amount": 209.1,
+      "type": "crypto_sell",
+      "description": "Sold 0.005 BNB",
+      "created_at": "2026-12-12T14:53:53.070Z"
+    },
+    {
+      "id": 9,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 500,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-12T15:23:57.862Z"
+    },
+    {
+      "id": 10,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 10,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-13T04:21:06.099Z"
+    },
+    {
+      "id": 11,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 100,
+      "type": "transfer",
+      "description": "test",
+      "created_at": "2026-12-13T04:43:56.052Z"
+    },
+    {
+      "id": 12,
+      "from_account": "ACC000001",
+      "to_account": "ACC000002",
+      "amount": 10,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-13T08:15:51.830Z"
+    },
+    {
+      "id": 13,
+      "user_id": 1,
+      "from_account": "ACC000001",
+      "to_account": "CRYPTO",
+      "amount": 65.53,
+      "type": "crypto_buy",
+      "description": "Bought 0.9 XRP",
+      "created_at": "2026-12-13T09:10:07.854Z"
+    },
+    {
+      "id": 14,
+      "user_id": 1,
+      "from_account": "ACC000001",
+      "to_account": "CRYPTO",
+      "amount": 65.53,
+      "type": "crypto_buy",
+      "description": "Bought 0.9 XRP",
+      "created_at": "2026-12-13T09:10:08.059Z"
+    },
+    {
+      "id": 15,
+      "from_account": null,
+      "to_account": "ACC000004",
+      "amount": 10000,
+      "type": "credit",
+      "description": "Welcome bonus (EUX)",
+      "created_at": "2026-12-13T09:36:13.260Z"
+    },
+    {
+      "id": 16,
+      "from_account": "ACC000001",
+      "to_account": "ACC000004",
+      "amount": 8954,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-13T09:36:46.922Z"
+    },
+    {
+      "id": 17,
+      "user_id": 1,
+      "from_account": "CRYPTO",
+      "to_account": "ACC000001",
+      "amount": 7.27,
+      "type": "crypto_sell",
+      "description": "Sold 0.1 XRP",
+      "created_at": "2026-12-13T09:37:30.687Z"
+    },
+    {
+      "id": 18,
+      "from_account": null,
+      "to_account": "ACC000005",
+      "amount": 10000,
+      "type": "credit",
+      "description": "Welcome bonus (EUX)",
+      "created_at": "2026-12-13T09:54:26.276Z"
+    },
+    {
+      "id": 19,
+      "from_account": "ACC000005",
+      "to_account": "ACC000004",
+      "amount": 10000,
+      "type": "transfer",
+      "description": "Transfer",
+      "created_at": "2026-12-13T09:55:18.868Z"
+    }
+  ],
+  "nextId": {
+    "user": 6,
+    "account": 6,
+    "txn": 20
+  },
+  "crypto_holdings": {
+    "1": {
+      "binancecoin": 0.002,
+      "ripple": 1.7
+    }
+  },
+  "pending": {}
+}
