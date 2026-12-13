@@ -340,13 +340,13 @@ function AvatarMenu({ name, onLogout }) {
           transition={{ type:"spring", stiffness:400, damping:28 }}
           style={{ position:"absolute", right:0, top:44, background:"#ffffff", border:"1px solid #e5e7eb", borderRadius:12, minWidth:220, zIndex:50, overflow:"hidden", boxShadow:"0 4px 20px rgba(0,0,0,0.12)" }}>
           <p style={{ color:"#9ca3af", fontSize:11, padding:"12px 16px 8px", fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase" }}>My Account</p>
-          {[["Profile","⌘P"],["Billing","⌘B"],["Settings","⌘S"]].map(([label, shortcut]) => (
+          {[["Profile","P"],["Billing","B"],["Settings","S"]].map(([label, shortcut]) => (
             <button key={label} onClick={() => setOpen(false)}
               style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 16px", fontSize:14, color:"#111827", background:"none", border:"none", cursor:"pointer", textAlign:"left" }}
               onMouseEnter={e => e.currentTarget.style.background="#f9fafb"}
               onMouseLeave={e => e.currentTarget.style.background="none"}>
               <span>{label}</span>
-              <span style={{ color:"#d1d5db", fontSize:12 }}>{shortcut}</span>
+              <span style={{ color:"#9ca3af", fontSize:11, background:"#f3f4f6", border:"1px solid #e5e7eb", borderRadius:4, padding:"1px 6px", fontFamily:"monospace" }}>{shortcut}</span>
             </button>
           ))}
           <div style={{ borderTop:"1px solid #f3f4f6", margin:"4px 0" }} />
@@ -355,7 +355,7 @@ function AvatarMenu({ name, onLogout }) {
             onMouseEnter={e => e.currentTarget.style.background="#f9fafb"}
             onMouseLeave={e => e.currentTarget.style.background="none"}>
             <span>Log out</span>
-            <span style={{ color:"#fca5a5", fontSize:12 }}>?Q</span>
+            <span style={{ color:"#f87171", fontSize:11, background:"#fff5f5", border:"1px solid #fecaca", borderRadius:4, padding:"1px 6px", fontFamily:"monospace" }}>Q</span>
           </button>
         </motion.div>
       )}
@@ -468,11 +468,126 @@ function Login({ onLogin }) {
   )
 }
 
+function useWindowWidth() {
+  const [w, setW] = React.useState(window.innerWidth)
+  React.useEffect(() => {
+    const h = () => setW(window.innerWidth)
+    window.addEventListener("resize", h)
+    return () => window.removeEventListener("resize", h)
+  }, [])
+  return w
+}
+
+const NAV_ITEMS = [
+  { id:"home", label:"Home", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> },
+  { id:"transactions", label:"Transactions", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> },
+  { id:"transfer", label:"Transfer", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> },
+  { id:"crypto", label:"Crypto", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/></svg> }
+]
+
+// Mobile bottom tab bar (< 768px)
+function BottomTabBar({ tab, setTab }) {
+  const activeIdx = NAV_ITEMS.findIndex(i => i.id === tab)
+  return (
+    <div style={{ position:"sticky", bottom:0, left:0, right:0, zIndex:100, background:"#0a0a0a", borderTop:"1px solid #1a1a1a" }}>
+      <div style={{ display:"flex", padding:"6px 8px", gap:2, position:"relative" }}>
+        {/* Sliding pill indicator */}
+        <div style={{
+          position:"absolute",
+          top:6,
+          left: `calc(8px + ${activeIdx} * (100% - 16px) / ${NAV_ITEMS.length})`,
+          width: `calc((100% - 16px) / ${NAV_ITEMS.length})`,
+          bottom:6,
+          background:"#1a1a1a",
+          borderRadius:10,
+          transition:"left 0.25s cubic-bezier(0.4,0,0.2,1)",
+          pointerEvents:"none"
+        }} />
+        {NAV_ITEMS.map(item => (
+          <button key={item.id} onClick={() => setTab(item.id)}
+            style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"9px 4px 7px", background:"none", border:"none", cursor:"pointer", color: tab===item.id ? "#fff" : "#555", transition:"color 0.2s", position:"relative", zIndex:1, borderRadius:10 }}>
+            {item.icon}
+            <span style={{ fontSize:10, fontWeight: tab===item.id ? 600 : 400 }}>{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Sidebar (>= 768px) � icon-only on tablet (768-1023), expanded on desktop (>= 1024)
+function SidebarNav({ tab, setTab, name, onLogout }) {
+  const w = useWindowWidth()
+  const isTablet = w >= 768 && w < 1024
+  const [manualOpen, setManualOpen] = React.useState(null)
+  const open = manualOpen !== null ? manualOpen : !isTablet
+  const initials = name ? name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase() : "?"
+  return (
+    <motion.div animate={{ width: open ? 220 : 64 }} transition={{ type:"spring", stiffness:300, damping:30 }}
+      style={{ background:"#0a0a0a", borderRight:"1px solid #1a1a1a", display:"flex", flexDirection:"column", overflow:"hidden", flexShrink:0, minHeight:"100vh" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent: open ? "space-between" : "center", padding:"20px 12px 16px", borderBottom:"1px solid #1a1a1a" }}>
+        {open && <span style={{ fontFamily:"'Dancing Script',cursive", fontSize:22, fontWeight:700, color:"#fff", whiteSpace:"nowrap" }}>eurex</span>}
+        <button onClick={() => setManualOpen(o => o === null ? !open : !o)}
+          style={{ background:"#1a1a1a", border:"none", borderRadius:6, width:28, height:28, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+      <div style={{ flex:1, padding:"10px 8px", display:"flex", flexDirection:"column", gap:2 }}>
+        {NAV_ITEMS.map(item => (
+          <button key={item.id} onClick={() => setTab(item.id)}
+            style={{ display:"flex", alignItems:"center", gap:10, padding:"10px", borderRadius:8, border:"none", cursor:"pointer", background: tab===item.id ? "#1a1a1a" : "transparent", width:"100%", color: tab===item.id ? "#fff" : "#666", transition:"all 0.15s", justifyContent: open ? "flex-start" : "center" }}>
+            <span style={{ flexShrink:0 }}>{item.icon}</span>
+            {open && <span style={{ fontSize:13, fontWeight: tab===item.id ? 500 : 400, whiteSpace:"nowrap" }}>{item.label}</span>}
+          </button>
+        ))}
+      </div>
+      <div style={{ borderTop:"1px solid #1a1a1a", padding:"10px 8px", position:"relative" }}>
+        <div
+          style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 10px", cursor:"pointer", borderRadius:8, transition:"background 0.15s" }}
+          onMouseEnter={e => { e.currentTarget.querySelector('.avatar-menu').style.display='block' }}
+          onMouseLeave={e => { e.currentTarget.querySelector('.avatar-menu').style.display='none' }}
+        >
+          <div style={{ width:32, height:32, borderRadius:"50%", background:"#1e293b", border:"1px solid #334155", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <span style={{ color:"#fff", fontSize:11, fontWeight:600 }}>{initials}</span>
+          </div>
+          {open && <div style={{ overflow:"hidden", flex:1 }}>
+            <p style={{ color:"#fff", fontSize:12, fontWeight:500, margin:0, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{name}</p>
+            <p style={{ color:"#555", fontSize:11, margin:0 }}>EUX Account</p>
+          </div>}
+          {/* Dropdown */}
+          <div className="avatar-menu" style={{ display:"none", position:"absolute", bottom:"56px", left:"8px", background:"#111", border:"1px solid #2a2a2a", borderRadius:12, padding:"6px", minWidth:180, boxShadow:"0 8px 32px rgba(0,0,0,0.6)", zIndex:999 }}>
+            <p style={{ color:"#555", fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", padding:"6px 10px 4px", margin:0 }}>My Account</p>
+            {[["??","Profile"],["??","Billing"],["??","Settings"]].map(([icon,label]) => (
+              <div key={label} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 10px", borderRadius:8, cursor:"pointer", color:"#ccc", fontSize:13 }}
+                onMouseEnter={e => e.currentTarget.style.background="#1a1a1a"}
+                onMouseLeave={e => e.currentTarget.style.background="transparent"}
+              >
+                <span style={{ fontSize:14 }}>{icon}</span>
+                <span>{label}</span>
+              </div>
+            ))}
+            <div style={{ borderTop:"1px solid #1a1a1a", marginTop:4, paddingTop:4 }}>
+              <div onClick={onLogout} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 10px", borderRadius:8, cursor:"pointer", color:"#ef4444", fontSize:13 }}
+                onMouseEnter={e => e.currentTarget.style.background="#1a1a1a"}
+                onMouseLeave={e => e.currentTarget.style.background="transparent"}
+              >
+                <span style={{ fontSize:14 }}>??</span>
+                <span>Log out</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
 function Dashboard({ name, token, onLogout }) {
   const [tab, setTab] = useState("home")
   const [account, setAccount] = useState(null)
   const [txns, setTxns] = useState([])
   const [coins, setCoins] = useState([])
+  const [coinSearch, setCoinSearch] = useState('')
   const [selected, setSelected] = useState(null)
   const [tradeAmt, setTradeAmt] = useState("")
   const step = selected ? (selected.price > 100000 ? 0.0001 : selected.price > 1000 ? 0.001 : 0.1) : 0.001
@@ -481,6 +596,8 @@ function Dashboard({ name, token, onLogout }) {
   const [msg, setMsg] = useState({ text: "", type: "" })
   const [loading, setLoading] = useState(false)
   const [toasts, setToasts] = useState([])
+  const [phoneOs, setPhoneOs] = useState("ios")
+  const [viewMode, setViewMode] = React.useState("phone")
   const headers = { Authorization: `Bearer ${token}` }
 
   const addToast = (icon, title, body) => {
@@ -520,165 +637,214 @@ function Dashboard({ name, token, onLogout }) {
       axios.get(`${API}/transactions`, { headers }).then(r => setTxns(r.data))
     } catch (err) { setTradeMsg({ text: err.response?.data?.error || "Failed", type: "error" }); addToast("❌", "Trade failed", err.response?.data?.error || "Something went wrong") }
   }
+  const w = useWindowWidth()
+  const isMobile = w < 768
 
-  const TABS = ["home", "transactions", "transfer", "crypto"]
+
+  const initials = name ? name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase() : "?"
+
+  // shared tab content JSX
+  const tabContent = (
+    <div style={{ padding: viewMode==="phone" ? "24px 16px 100px" : "32px 40px 60px", maxWidth: viewMode==="phone" ? "100%" : 760, margin:"0 auto" }}>
+      <div style={{ position:"relative", marginBottom:32 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+          <p style={{ color:"#888", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:4 }}>EUX Balance</p>
+          <div style={{ position:"relative" }}
+            onMouseEnter={e => e.currentTarget.querySelector(".av-menu").style.display="block"}
+            onMouseLeave={e => e.currentTarget.querySelector(".av-menu").style.display="none"}>
+            <div style={{ width:36, height:36, borderRadius:"50%", background:"#1e293b", border:"1px solid #334155", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
+              <span style={{ color:"#fff", fontSize:12, fontWeight:600 }}>{initials}</span>
+            </div>
+            <div className="av-menu" style={{ display:"none", position:"absolute", top:42, right:0, background:"#111", border:"1px solid #2a2a2a", borderRadius:12, padding:"6px", minWidth:160, boxShadow:"0 8px 32px rgba(0,0,0,0.6)", zIndex:999 }}>
+              <p style={{ color:"#555", fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", padding:"6px 10px 4px", margin:0 }}>My Account</p>
+              {[["??","Profile"],["??","Billing"],["??","Settings"]].map(([icon,label]) => (
+                <div key={label} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", borderRadius:8, cursor:"pointer", color:"#ccc", fontSize:13 }}
+                  onMouseEnter={e => e.currentTarget.style.background="#1a1a1a"}
+                  onMouseLeave={e => e.currentTarget.style.background="transparent"}>
+                  <span>{icon}</span><span>{label}</span>
+                </div>
+              ))}
+              <div style={{ borderTop:"1px solid #1a1a1a", marginTop:4, paddingTop:4 }}>
+                <div onClick={onLogout} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", borderRadius:8, cursor:"pointer", color:"#ef4444", fontSize:13 }}
+                  onMouseEnter={e => e.currentTarget.style.background="#1a1a1a"}
+                  onMouseLeave={e => e.currentTarget.style.background="transparent"}>
+                  <span>??</span><span>Log out</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p style={{ fontSize:36, fontWeight:600, color:"#fff", letterSpacing:"-0.02em", margin:"4px 0" }}>
+          {account ? <AnimateCount value={account.balance} /> : <DotMatrix size={4} dotSize={5} speed={1.1} />}
+        </p>
+        <p style={{ color:"#555", fontSize:11, fontFamily:"monospace" }}>{account?.account_number}</p>
+      </div>
+
+      {txns.length > 0 && account && (() => {
+        const credited = txns.reduce((s,t) => t.type==="credit"||t.type==="crypto_sell" ? s+(Number(t.amount)||0) : s, 0)
+        const debited  = txns.reduce((s,t) => t.type!=="credit"&&t.type!=="crypto_sell" ? s+(Number(t.amount)||0) : s, 0)
+        const bal = Number(account.balance)||1
+        return <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap" }}><ChangePill pct={(credited/bal)*100} /><ChangePill pct={-(debited/bal)*100} /></div>
+      })()}
+
+      <BalanceChart transactions={txns} currentBalance={account?.balance} />
+
+      {tab === "home" && (
+        <div>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"12px 0", borderBottom:"1px solid #1a1a1a" }}>
+            <span style={{ color:"#fff", fontSize:14 }}>Account</span>
+            <span style={{ color:"#fff", fontSize:14, fontFamily:"monospace" }}>{account?.account_number}</span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"12px 0" }}>
+            <span style={{ color:"#fff", fontSize:14 }}>Balance</span>
+            <span style={{ color:"#fff", fontSize:14, fontWeight:500 }}>
+              {account ? <AnimateCount value={account.balance} /> : <DotMatrix size={4} dotSize={5} speed={1.1} />}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {tab === "transactions" && (
+        <ScrollFade>
+          {txns.length === 0 && <p style={{ color:"#666", fontSize:14, padding:"16px 0" }}>No transactions yet.</p>}
+          {txns.map(t => {
+            const isDebit = t.type==="crypto_buy" || (t.from_account===account?.account_number && t.type!=="crypto_sell")
+            return (
+              <div key={t.id} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 0", borderBottom:"1px solid #1a1a1a" }}>
+                <div>
+                  <p style={{ color:"#fff", fontSize:14 }}>{t.description || t.type}</p>
+                  <p style={{ color:"#555", fontSize:12, marginTop:2 }}>{new Date(t.created_at).toLocaleDateString()}</p>
+                </div>
+                <span style={{ fontSize:14, fontWeight:500, color: isDebit ? "#ef4444" : "#4ade80" }}>
+                  {isDebit ? "-" : "+"}{fmt(t.amount)}
+                </span>
+              </div>
+            )
+          })}
+        </ScrollFade>
+      )}
+
+      {tab === "transfer" && (
+        <form onSubmit={doTransfer} style={{ display:"flex", flexDirection:"column", gap:20 }}>
+          {[
+            { label:"To account", key:"to_account", placeholder:"ACC000002", type:"text" },
+            { label:"Amount (EUX)", key:"amount", placeholder:"500", type:"number" },
+            { label:"Description", key:"description", placeholder:"Optional", type:"text" }
+          ].map(f => (
+            <div key={f.key}>
+              <label style={{ display:"block", color:"#fff", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>{f.label}</label>
+              <SmoothInput type={f.type} placeholder={f.placeholder} value={transfer[f.key]} onChange={e => setTransfer({...transfer, [f.key]: e.target.value})} required={f.key !== "description"} min={f.type==="number" ? 1 : undefined} />
+            </div>
+          ))}
+          {msg.text && <p style={{ fontSize:12, color: msg.type==="success" ? "#4ade80" : "#ef4444" }}>{msg.text}</p>}
+          <button type="submit" disabled={loading} className={btn}>{loading ? "Sending..." : "Send EUX"}</button>
+        </form>
+      )}
+
+      {tab === "crypto" && (
+        <div>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
+            <p style={{ color:"#fff", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.08em" }}>Live prices (EUX)</p>
+          </div>
+          <div style={{ position:"relative", marginBottom:12 }}>
+            <svg style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input value={coinSearch} onChange={e => setCoinSearch(e.target.value)} placeholder="Search..." style={{ width:"100%", background:"#1c1c1c", border:"1px solid #2a2a2a", borderRadius:999, padding:"10px 16px 10px 36px", color:"#fff", fontSize:14, outline:"none", boxSizing:"border-box" }} />
+          </div>
+          <ScrollFade>
+            {coins.length === 0 && React.createElement("div",{style:{display:"flex",justifyContent:"center",padding:"32px 0"}},React.createElement(DotMatrix,{size:5,dotSize:6,speed:1.1}))}
+            {coins.filter(c => c.name.toLowerCase().includes(coinSearch.toLowerCase()) || c.symbol.toLowerCase().includes(coinSearch.toLowerCase())).map(c => (
+              <button key={c.id} onClick={() => { setSelected(c); setTradeAmt(""); setTradeMsg({ text:"", type:"" }) }}
+                style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 0", borderBottom:"1px solid #1a1a1a", background:"none", border_bottom:"1px solid #1a1a1a", cursor:"pointer", textAlign:"left", opacity: selected?.id===c.id ? 1 : 0.8 }}>
+                <div>
+                  <p style={{ color:"#fff", fontSize:14, fontWeight:500 }}>{c.name} <span style={{ color:"#888", fontSize:12 }}>{c.symbol}</span></p>
+                  {c.holding > 0 && <p style={{ color:"#888", fontSize:12, marginTop:2 }}>{c.holding} {c.symbol}</p>}
+                </div>
+                <div style={{ textAlign:"right" }}>
+                  <p style={{ color:"#fff", fontSize:14 }}>{fmt(c.price)}</p>
+                  <ChangePill pct={c.change24h} />
+                </div>
+              </button>
+            ))}
+          </ScrollFade>
+          {selected && (
+            <div style={{ marginTop:24, padding:16, border:"1px solid #1a1a1a", borderRadius:12 }}>
+              <p style={{ color:"#fff", fontSize:14, fontWeight:500, marginBottom:8 }}>Trade {selected.name}</p>
+              <LiveLineChart coinId={selected.id} coinName={selected.name} initialPrice={selected.price} />
+              <label style={{ display:"block", color:"#fff", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>Amount ({selected.symbol})</label>
+              <div style={{ display:"flex", alignItems:"center", background:"#111", border:"1px solid #333", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+                <button type="button" onClick={() => setTradeAmt(a => String(Math.max(0, Math.round((parseFloat(a||0) - step)*1e8)/1e8)))}
+                  style={{ padding:"12px 16px", color:"#fff", fontSize:18, background:"none", border:"none", cursor:"pointer" }}>-</button>
+                <SmoothInput wrapperClassName="flex-1 border-none rounded-none" className="bg-transparent text-center py-3" type="number" placeholder="0.001" min="0.000001" step="any" value={tradeAmt} onChange={e => setTradeAmt(e.target.value)} />
+                <button type="button" onClick={() => setTradeAmt(a => String(Math.round((parseFloat(a||0) + step)*1e8)/1e8))}
+                  style={{ padding:"12px 16px", color:"#fff", fontSize:18, background:"none", border:"none", cursor:"pointer" }}>+</button>
+              </div>
+              {tradeAmt && <p style={{ color:"#888", fontSize:12, marginBottom:16 }}>approx. {fmt(parseFloat(tradeAmt||0)*selected.price)}</p>}
+              <div style={{ display:"flex", gap:8 }}>
+                <button onClick={() => doTrade("buy")} style={{ flex:1, background:"#fff", color:"#000", fontSize:14, fontWeight:500, padding:"10px", borderRadius:8, border:"none", cursor:"pointer" }}>Buy</button>
+                <button onClick={() => doTrade("sell")} style={{ flex:1, background:"transparent", color:"#fff", fontSize:14, fontWeight:500, padding:"10px", borderRadius:8, border:"1px solid #333", cursor:"pointer" }}>Sell</button>
+              </div>
+              {tradeMsg.text && <p style={{ fontSize:12, marginTop:12, color: tradeMsg.type==="success" ? "#4ade80" : "#ef4444" }}>{tradeMsg.text}</p>}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
 
   return (
-    <div className="min-h-screen bg-black">
-      <div className="max-w-sm mx-auto px-6 pt-10 pb-20">
-        <div className="flex justify-between items-start mb-10">
-          <div>
-            <p className="text-xs text-white uppercase tracking-wide">Welcome back</p>
-            <h2 className="text-xl font-semibold text-white mt-0.5">{name}</h2>
-          </div>
-          <AvatarMenu name={name} onLogout={onLogout} />
-        </div>
-
-        <div className="mb-10">
-          <p className="text-xs text-white uppercase tracking-wide mb-1">EUX Balance</p>
-          <p className="text-4xl font-semibold text-white tracking-tight">
-            {account ? <AnimateCount value={account.balance} /> : <DotMatrix size={4} dotSize={5} speed={1.1} />}
-          </p>
-          <p className="text-xs text-gray-400 mt-1 font-mono">{account?.account_number}</p>
-        </div>
-
-
-        {txns.length > 0 && account && (() => {
-          const credited = txns.reduce((s,t) => t.type==="credit"||t.type==="crypto_sell" ? s+(Number(t.amount)||0) : s, 0)
-          const debited = txns.reduce((s,t) => t.type!=="credit"&&t.type!=="crypto_sell" ? s+(Number(t.amount)||0) : s, 0)
-          const bal = Number(account.balance)||1
-          const inPct = (credited/bal)*100
-          const outPct = (debited/bal)*100
-          return (
-            <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap" }}>
-              <ChangePill pct={inPct} />
-              <ChangePill pct={-outPct} />
-            </div>
-          )
-        })()}
-        <BalanceChart transactions={txns} currentBalance={account?.balance} />
-
-        <div className="relative flex gap-1 mb-8 bg-zinc-900 rounded-xl p-1">
-          {TABS.map(t => (
-            <button key={t} onClick={() => setTab(t)}
-              className="relative z-10 flex-1 py-2 text-xs font-medium capitalize text-center whitespace-nowrap transition-colors duration-200"
-              style={{ color: tab === t ? "#fff" : "#6b7280" }}>
-              {tab === t && (
-                <motion.span
-                  layoutId="nav-pill"
-                  className="absolute inset-0 bg-zinc-700 rounded-lg"
-                  style={{ zIndex: -1 }}
-                  transition={{ type: "spring", stiffness: 350, damping: 32, bounce: 0 }}
-                />
-              )}
-              {t}
-            </button>
+    <div style={{ background:"#111", minHeight:"100vh", display:"flex", flexDirection:"column" }}>
+      {/* Toolbar */}
+      <div style={{ background:"#0a0a0a", borderBottom:"1px solid #1a1a1a", padding:"8px 16px", display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", flexShrink:0 }}>
+        {[["phone","?? Phone"],["macos","?? macOS"],["web","?? Web"]].map(([m,l]) => (
+          <button key={m} onClick={() => setViewMode(m)} style={{ padding:"4px 14px", borderRadius:20, border:"none", cursor:"pointer", fontSize:12, fontWeight:500, background: viewMode===m ? "#fff" : "#1a1a1a", color: viewMode===m ? "#000" : "#888", transition:"all 0.15s" }}>{l}</button>
+        ))}
+        {viewMode==="phone" && <span style={{ marginLeft:8, display:"flex", gap:4 }}>
+          {[["ios","iOS"],["android","Android"]].map(([o,l]) => (
+            <button key={o} onClick={() => setPhoneOs(o)} style={{ padding:"3px 10px", borderRadius:20, border:"1px solid", cursor:"pointer", fontSize:11, fontWeight:500, borderColor: phoneOs===o ? "#fff" : "#333", background: phoneOs===o ? "#fff" : "transparent", color: phoneOs===o ? "#000" : "#aaa", transition:"all 0.15s" }}>{l}</button>
           ))}
-        </div>
-
-        {tab === "home" && (
-          <div className="space-y-1">
-            <div className="flex justify-between py-3 border-b border-gray-900">
-              <span className="text-sm text-white">Account</span>
-              <span className="text-sm text-white font-mono">{account?.account_number}</span>
-            </div>
-            <div className="flex justify-between py-3">
-              <span className="text-sm text-white">Balance</span>
-              <span className="text-sm text-white font-medium">
-                {account ? <AnimateCount value={account.balance} /> : <DotMatrix size={4} dotSize={5} speed={1.1} />}
-              </span>
-            </div>
-
-          </div>
-        )}
-
-        {tab === "transactions" && (
-          <ScrollFade>
-            {txns.length === 0 && <p className="text-sm text-gray-400 py-4">No transactions yet.</p>}
-            {txns.map(t => {
-              const isDebit = t.type === "crypto_buy" || (t.from_account === account?.account_number && t.type !== "crypto_sell")
-              return (
-                <div key={t.id} className="flex justify-between items-center py-3.5 border-b border-gray-900 last:border-0">
-                  <div>
-                    <p className="text-sm text-white">{t.description || t.type}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{new Date(t.created_at).toLocaleDateString()}</p>
-                  </div>
-                  <span className={`text-sm font-medium ${isDebit ? "text-red-500" : "text-green-400"}`}>
-                    {isDebit ? "-" : "+"}{fmt(t.amount)}
-                  </span>
-                </div>
-              )
-            })}
-          </ScrollFade>
-        )}
-
-        {tab === "transfer" && (
-          <form onSubmit={doTransfer} className="flex flex-col gap-5">
-            {[
-              { label: "To account", key: "to_account", placeholder: "ACC000002", type: "text" },
-              { label: "Amount (EUX)", key: "amount", placeholder: "500", type: "number" },
-              { label: "Description", key: "description", placeholder: "Optional", type: "text" }
-            ].map(f => (
-              <div key={f.key}>
-                <label className="block text-xs text-white mb-1.5 tracking-wide uppercase">{f.label}</label>
-                <SmoothInput type={f.type} placeholder={f.placeholder} value={transfer[f.key]} onChange={e => setTransfer({...transfer, [f.key]: e.target.value})} required={f.key !== "description"} min={f.type === "number" ? 1 : undefined} />
-              </div>
-            ))}
-            {msg.text && <p className={`text-xs ${msg.type === "success" ? "text-green-400" : "text-red-400"}`}>{msg.text}</p>}
-            <button type="submit" disabled={loading} className={btn}>{loading ? "Sending..." : "Send EUX"}</button>
-          </form>
-        )}
-
-        {tab === "crypto" && (
-          <div>
-            <div className="flex justify-between items-center mb-4">
-              <p className="text-xs text-white uppercase tracking-wide">Live prices (EUX)</p>
-              <button onClick={refreshCrypto} className="text-xs text-white hover:text-gray-400 transition">Refresh</button>
-            </div>
-            <ScrollFade>
-              {coins.length === 0 && React.createElement("div",{className:"flex justify-center py-8"},React.createElement(DotMatrix,{size:5,dotSize:6,speed:1.1}))}
-              {coins.map(c => (
-                <button key={c.id} onClick={() => { setSelected(c); setTradeAmt(""); setTradeMsg({ text: "", type: "" }) }}
-                  className={`w-full flex justify-between items-center py-3.5 border-b border-gray-900 last:border-0 text-left transition ${selected?.id === c.id ? "opacity-100" : "opacity-80 hover:opacity-100"}`}>
-                  <div>
-                    <p className="text-sm text-white font-medium">{c.name} <span className="text-white text-xs">{c.symbol}</span></p>
-                    {c.holding > 0 && <p className="text-xs text-white mt-0.5">{c.holding} {c.symbol}</p>}
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-white">{fmt(c.price)}</p>
-                    <ChangePill pct={c.change24h} />
-                  </div>
-                </button>
-              ))}
-            </ScrollFade>
-            {selected && (
-              <div className="mt-6 p-4 border border-gray-800 rounded-lg">
-                <p className="text-white text-sm font-medium mb-2">Trade {selected.name}</p>
-                <LiveLineChart coinId={selected.id} coinName={selected.name} initialPrice={selected.price} />
-                <label className="block text-xs text-white mb-1.5 tracking-wide uppercase">Amount ({selected.symbol})</label>
-                <div className="flex items-center bg-zinc-900 border border-gray-700 rounded-lg mb-4 overflow-hidden">
-                  <button type="button" onClick={() => setTradeAmt(a => String(Math.max(0, Math.round((parseFloat(a||0) - step) * 1e8) / 1e8)))}
-                    className="px-4 py-3 text-white text-lg hover:bg-zinc-800 transition select-none">-</button>
-                  <SmoothInput className="bg-transparent text-center py-3" wrapperClassName="flex-1 border-none rounded-none" type="number" placeholder="0.001" min="0.000001" step="any" value={tradeAmt} onChange={e => setTradeAmt(e.target.value)} />
-                  <button type="button" onClick={() => setTradeAmt(a => String(Math.round((parseFloat(a||0) + step) * 1e8) / 1e8))}
-                    className="px-4 py-3 text-white text-lg hover:bg-zinc-800 transition select-none">+</button>
-                </div>
-                {tradeAmt && <p className="text-xs text-white mb-4">approx. {fmt(parseFloat(tradeAmt || 0) * selected.price)}</p>}
-                <div className="flex gap-2">
-                  <button onClick={() => doTrade("buy")} className="flex-1 bg-white text-black text-sm font-medium py-2 rounded-lg hover:bg-gray-200 transition">Buy</button>
-                  <button onClick={() => doTrade("sell")} className="flex-1 border border-gray-700 text-white text-sm font-medium py-2 rounded-lg hover:border-gray-500 transition">Sell</button>
-                </div>
-                {tradeMsg.text && <p className={`text-xs mt-3 ${tradeMsg.type === "success" ? "text-green-400" : "text-red-400"}`}>{tradeMsg.text}</p>}
-              </div>
-            )}
-          </div>
-        )}
+        </span>}
       </div>
+
+      {/* Phone frame */}
+      {viewMode === "phone" && (
+        <div style={{ flex:1, display:"flex", justifyContent:"center", alignItems:"flex-start", padding:"24px", overflowY:"auto", background:"#111" }}>
+          <div style={{ width:390, minHeight:844, background:"#000", borderRadius: phoneOs==="ios" ? 44 : 24, border:"1px solid #2a2a2a", boxShadow:"0 0 60px rgba(0,0,0,0.6)", overflowX:"hidden", display:"flex", flexDirection:"column" }}>
+            <div style={{ flex:1 }}>{tabContent}</div>
+            <BottomTabBar tab={tab} setTab={setTab} />
+          </div>
+        </div>
+      )}
+
+      {/* macOS frame */}
+      {viewMode === "macos" && (
+        <div style={{ flex:1, display:"flex", justifyContent:"center", alignItems:"flex-start", padding:"24px", overflowY:"auto", background:"#111" }}>
+          <div style={{ width:"100%", maxWidth:1280, background:"#000", borderRadius:12, border:"1px solid #2a2a2a", boxShadow:"0 0 80px rgba(0,0,0,0.6)", overflow:"hidden", display:"flex", flexDirection:"column" }}>
+            <div style={{ background:"#0a0a0a", borderBottom:"1px solid #1a1a1a", padding:"10px 16px", display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
+              <div style={{ width:12,height:12,borderRadius:"50%",background:"#ff5f57" }}/>
+              <div style={{ width:12,height:12,borderRadius:"50%",background:"#ffbd2e" }}/>
+              <div style={{ width:12,height:12,borderRadius:"50%",background:"#28c840" }}/>
+              <span style={{ color:"#555", fontSize:12, marginLeft:12 }}>eurex � banking</span>
+            </div>
+            <div style={{ display:"flex", flex:1, overflow:"hidden" }}>
+              <SidebarNav tab={tab} setTab={setTab} name={name} onLogout={onLogout} />
+              <div style={{ flex:1, overflowY:"auto" }}>{tabContent}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Web / responsive frame */}
+      {viewMode === "web" && (
+        <div style={{ flex:1, display:"flex", background:"#000", overflow:"hidden" }}>
+          <SidebarNav tab={tab} setTab={setTab} name={name} onLogout={onLogout} />
+          <div style={{ flex:1, overflowY:"auto" }}>{tabContent}</div>
+        </div>
+      )}
+
       <AnimatePresence>{toasts.length > 0 && <Toast toasts={toasts} />}</AnimatePresence>
     </div>
   )
 }
-
 export default function App() {
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem("token")
